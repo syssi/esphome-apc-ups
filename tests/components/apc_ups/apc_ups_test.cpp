@@ -38,6 +38,9 @@ class ApcUpsDecodeTest : public ::testing::Test {
   text_sensor::TextSensor firmware_revision_;
   text_sensor::TextSensor local_identifier_;
   text_sensor::TextSensor manufacture_date_;
+  text_sensor::TextSensor alarm_delay_;
+  text_sensor::TextSensor measure_upc_firmware_;
+  text_sensor::TextSensor copyright_notice_;
 
   void SetUp() override {
     ups_.set_battery_voltage(&battery_voltage_);
@@ -66,6 +69,9 @@ class ApcUpsDecodeTest : public ::testing::Test {
     ups_.set_firmware_revision(&firmware_revision_);
     ups_.set_local_identifier(&local_identifier_);
     ups_.set_manufacture_date(&manufacture_date_);
+    ups_.set_alarm_delay(&alarm_delay_);
+    ups_.set_measure_upc_firmware(&measure_upc_firmware_);
+    ups_.set_copyright_notice(&copyright_notice_);
   }
 };
 
@@ -182,6 +188,25 @@ TEST_F(ApcUpsDecodeTest, LocalIdentifier) {
 TEST_F(ApcUpsDecodeTest, ManufactureDate) {
   ups_.decode_and_publish(POLLING_LOWER_M, "11/17/98\r");
   EXPECT_EQ(manufacture_date_.state.substr(0, 8), "11/17/98");
+}
+
+TEST_F(ApcUpsDecodeTest, MeasureUpcFirmware) {
+  ups_.decode_and_publish(POLLING_LOWER_K, "0\r");
+  ups_.decode_and_publish(POLLING_LOWER_V, "4Kx\r");
+  EXPECT_EQ(measure_upc_firmware_.state, "4Kx");
+  EXPECT_EQ(alarm_delay_.state, "0");
+}
+
+TEST_F(ApcUpsDecodeTest, CopyrightNotice) {
+  ups_.decode_and_publish(POLLING_LOWER_K, "0\r");
+  ups_.decode_and_publish(POLLING_LOWER_Y, "(C) APCC\r");
+  EXPECT_EQ(copyright_notice_.state, "(C) APCC");
+  EXPECT_EQ(alarm_delay_.state, "0");
+}
+
+TEST_F(ApcUpsDecodeTest, CopyrightNoticeAndSmartModeUseDifferentCommands) {
+  EXPECT_EQ(ups_.get_polling_command(POLLING_LOWER_Y), "y");
+  EXPECT_EQ(ups_.get_polling_command(POLLING_Y), "Y");
 }
 
 TEST_F(ApcUpsDecodeTest, StringSanitizesAllBytes) {
