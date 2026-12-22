@@ -209,7 +209,7 @@ class ApcUpsOnlineStatusTest : public ApcUpsDecodeTest {
     ups_.set_online_status(&online_status_);
   }
 
-  void miss_responses(int count) {
+  void miss_responses_(int count) {
     for (int i = 0; i < count; i++)
       ups_.poll_without_response(POLLING_B);
   }
@@ -224,7 +224,7 @@ TEST_F(ApcUpsOnlineStatusTest, OnlineAfterFirstResponse) {
 
 TEST_F(ApcUpsOnlineStatusTest, StaysOnlineBelowThreshold) {
   ups_.poll_with_response(POLLING_B, "13.61\r\n");
-  miss_responses(4);
+  miss_responses_(4);
   EXPECT_TRUE(online_status_.state);
   EXPECT_NEAR(battery_voltage_.state, 13.61f, 0.005f);
 }
@@ -234,7 +234,7 @@ TEST_F(ApcUpsOnlineStatusTest, OfflineAfterFiveMissedResponses) {
   ups_.poll_with_response(POLLING_Q, "08\r\n");
   ups_.poll_with_response(POLLING_Y, "SM\r\n");
   ups_.poll_with_response(POLLING_LOWER_M, "11/17/98\r\n");
-  miss_responses(5);
+  miss_responses_(5);
 
   EXPECT_TRUE(online_status_.has_state());
   EXPECT_FALSE(online_status_.state);
@@ -249,28 +249,28 @@ TEST_F(ApcUpsOnlineStatusTest, OfflineAfterFiveMissedResponses) {
 }
 
 TEST_F(ApcUpsOnlineStatusTest, StatusStaysOfflineOnFurtherTimeouts) {
-  miss_responses(5);
+  miss_responses_(5);
   ups_.poll_without_response(POLLING_Q);
   EXPECT_EQ(status_.state, "Offline");
 }
 
 TEST_F(ApcUpsOnlineStatusTest, UnsupportedCommandCountsAsResponse) {
-  miss_responses(4);
+  miss_responses_(4);
   ups_.poll_with_response(POLLING_B, "NA\r\n");
   EXPECT_TRUE(online_status_.state);
-  miss_responses(4);
+  miss_responses_(4);
   EXPECT_TRUE(online_status_.state);
 }
 
 TEST_F(ApcUpsOnlineStatusTest, RecoversAndGoesOfflineAgain) {
-  miss_responses(6);
+  miss_responses_(6);
   EXPECT_FALSE(online_status_.state);
   ups_.poll_with_response(POLLING_Q, "08\r\n");
   EXPECT_TRUE(online_status_.state);
   EXPECT_TRUE(on_line_.has_state());
   EXPECT_TRUE(on_line_.state);
   EXPECT_EQ(status_.state, "Online");
-  miss_responses(5);
+  miss_responses_(5);
   EXPECT_FALSE(online_status_.state);
   EXPECT_FALSE(on_line_.has_state());
 }
