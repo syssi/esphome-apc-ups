@@ -51,4 +51,8 @@ async def to_code(config):
         if type in config:
             conf = config[type]
             var = await binary_sensor.new_binary_sensor(conf)
+            # ESPHome doesn't pass the first state after boot or invalidate_state()
+            # to MQTT and automations by default
+            if conf.get(binary_sensor.CONF_TRIGGER_ON_INITIAL_STATE, True):
+                cg.add(var.set_trigger_on_initial_state(True))
             cg.add(getattr(paren, f"set_{type}")(var))
