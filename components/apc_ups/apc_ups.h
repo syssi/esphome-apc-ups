@@ -59,7 +59,7 @@ enum ENUMPollingCommand {
   POLLING_LOWER_Y = 46,  // Copyright notice
   POLLING_LOWER_Z = 47,  // Reset to factory settings @TODO
   POLLING_9 = 48,        // Line quality
-  POLLING_CTRL_A = 49,   // Model name @TODO
+  POLLING_CTRL_A = 49,   // Model name
 };
 struct PollingCommand {
   uint8_t *command;
@@ -147,7 +147,17 @@ class ApcUps : public uart::UARTDevice, public PollingComponent {
   APC_UPS_VALUED_TEXT_SENSOR(last_battery_change_date, LOWER_X, x, std::string)
   APC_UPS_VALUED_TEXT_SENSOR(copyright_notice, LOWER_Y, y, std::string)
   APC_UPS_VALUED_TEXT_SENSOR(line_quality, 9, 9, std::string)
-  APC_UPS_VALUED_TEXT_SENSOR(model_name, CTRL_A, "\x01", std::string)
+
+ protected:
+  std::string value_model_name_;
+  text_sensor::TextSensor *model_name_{};
+
+ public:
+  // The macros stringify the command and would turn "\x01" into six characters
+  void set_model_name(text_sensor::TextSensor *model_name) {
+    this->model_name_ = model_name;
+    this->add_polling_command_("\x01", POLLING_CTRL_A);
+  }
 
  protected:
   binary_sensor::BinarySensor *online_status_{};

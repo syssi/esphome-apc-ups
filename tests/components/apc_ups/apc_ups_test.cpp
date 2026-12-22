@@ -41,6 +41,7 @@ class ApcUpsDecodeTest : public ::testing::Test {
   text_sensor::TextSensor alarm_delay_;
   text_sensor::TextSensor measure_upc_firmware_;
   text_sensor::TextSensor copyright_notice_;
+  text_sensor::TextSensor model_name_;
 
   void SetUp() override {
     ups_.set_battery_voltage(&battery_voltage_);
@@ -72,6 +73,7 @@ class ApcUpsDecodeTest : public ::testing::Test {
     ups_.set_alarm_delay(&alarm_delay_);
     ups_.set_measure_upc_firmware(&measure_upc_firmware_);
     ups_.set_copyright_notice(&copyright_notice_);
+    ups_.set_model_name(&model_name_);
   }
 };
 
@@ -207,6 +209,15 @@ TEST_F(ApcUpsDecodeTest, CopyrightNotice) {
 TEST_F(ApcUpsDecodeTest, CopyrightNoticeAndSmartModeUseDifferentCommands) {
   EXPECT_EQ(ups_.get_polling_command(POLLING_LOWER_Y), "y");
   EXPECT_EQ(ups_.get_polling_command(POLLING_Y), "Y");
+}
+
+TEST_F(ApcUpsDecodeTest, ModelName) {
+  ups_.decode_and_publish(POLLING_CTRL_A, "SMART-UPS 420\r");
+  EXPECT_EQ(model_name_.state, "SMART-UPS 420");
+}
+
+TEST_F(ApcUpsDecodeTest, ModelNameCommandIsSingleControlCharacter) {
+  EXPECT_EQ(ups_.get_polling_command(POLLING_CTRL_A), std::string(1, '\x01'));
 }
 
 TEST_F(ApcUpsDecodeTest, StringSanitizesAllBytes) {
