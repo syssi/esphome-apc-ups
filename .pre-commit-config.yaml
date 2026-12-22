@@ -38,7 +38,7 @@ repos:
       - id: pylint
         args: [--persistent=n, components]
         pass_filenames: false
-        additional_dependencies: ["esphome>=2024.12.0"]
+        additional_dependencies: ["esphome>=2025.7.0"]
   - repo: local
     hooks:
       - id: pytest
@@ -47,4 +47,4 @@ repos:
         language: python
         types: [python]
         pass_filenames: false
-        additional_dependencies: [pytest, "esphome>=2024.12.0"]
+        additional_dependencies: [pytest, "esphome>=2025.7.0"]

@@ -16,11 +16,12 @@ class TestHubConstants:
 
 class TestBinarySensorTypes:
     def test_types_list_completeness(self):
+        assert binary_sensor.CONF_ONLINE_STATUS in binary_sensor.TYPES
         assert binary_sensor.CONF_ON_LINE in binary_sensor.TYPES
         assert binary_sensor.CONF_ON_BATTERY in binary_sensor.TYPES
         assert binary_sensor.CONF_BATTERY_LOW in binary_sensor.TYPES
         assert binary_sensor.CONF_REPLACE_BATTERY in binary_sensor.TYPES
-        assert len(binary_sensor.TYPES) == 9
+        assert len(binary_sensor.TYPES) == 10
 
     def test_type_values_are_strings(self):
         for t in binary_sensor.TYPES:

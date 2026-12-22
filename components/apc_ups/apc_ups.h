@@ -149,6 +149,12 @@ class ApcUps : public uart::UARTDevice, public PollingComponent {
   APC_UPS_VALUED_TEXT_SENSOR(line_quality, 9, 9, std::string)
   APC_UPS_VALUED_TEXT_SENSOR(model_name, CTRL_A, "\x01", std::string)
 
+ protected:
+  binary_sensor::BinarySensor *online_status_{};
+
+ public:
+  void set_online_status(binary_sensor::BinarySensor *online_status) { this->online_status_ = online_status; }
+
   APC_UPS_VALUED_SWITCH(front_panel_test, A, A, bool)
   APC_UPS_VALUED_SWITCH(self_test, W, W, bool)
   APC_UPS_VALUED_SWITCH(start_runtime_calibration, D, D, bool)
@@ -165,10 +171,15 @@ class ApcUps : public uart::UARTDevice, public PollingComponent {
   static const size_t COMMAND_QUEUE_LENGTH = 10;
   static const size_t COMMAND_TIMEOUT = 1000;
   uint32_t last_poll_ = 0;
+  uint8_t no_response_count_{0};
+  void invalidate_binary_sensor_(binary_sensor::BinarySensor *binary_sensor);
   void publish_state_(binary_sensor::BinarySensor *binary_sensor, const bool &state);
   void publish_state_(sensor::Sensor *sensor, float value);
   void publish_state_(switch_::Switch *obj, const bool &state);
   void publish_state_(text_sensor::TextSensor *text_sensor, const std::string &state);
+  void publish_device_unavailable_();
+  void reset_online_status_tracker_();
+  void track_online_status_();
   bool check_bit_(uint8_t mask, uint8_t flag) { return (mask & flag) == flag; }
   void add_polling_command_(const char *command, ENUMPollingCommand polling_command);
   void empty_uart_buffer_();
