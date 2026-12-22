@@ -125,6 +125,14 @@ sensor:
       name: "nominal battery voltage"
     nominal_output_voltage:
       name: "nominal output voltage"
+    low_transfer_voltage:
+      name: "low transfer voltage"
+    upper_transfer_voltage:
+      name: "upper transfer voltage"
+    return_threshold:
+      name: "return threshold"
+    ambient_humidity:
+      name: "ambient humidity"
 
 text_sensor:
   - platform: apc_ups
@@ -151,3 +159,11 @@ text_sensor:
       name: "self test results"
     model_name:
       name: "model name"
+    alarm_delay:
+      name: "alarm delay"
+    line_quality:
+      name: "line quality"
+    measure_upc_firmware:
+      name: "measure upc firmware"
+    copyright_notice:
+      name: "copyright notice"
