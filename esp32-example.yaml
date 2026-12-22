@@ -133,11 +133,8 @@ text_sensor:
       name: "status"
     cause_of_last_transfer:
       name: "cause of last transfer"
-    # Could cause a connection reset of the Home Assistant API connection
-    # See https://github.com/syssi/esphome-apc-ups/issues/1
-    #
-    # protocol_info:
-    #   name: "protocol info"
+    protocol_info:
+      name: "protocol info"
     firmware_revision:
       name: "firmware revision"
     old_firmware_version:
