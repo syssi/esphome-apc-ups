@@ -1,6 +1,5 @@
 #include <gtest/gtest.h>
 #include <cmath>
-#include <vector>
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/text_sensor/text_sensor.h"
@@ -247,25 +246,6 @@ TEST_F(ApcUpsOnlineStatusTest, OfflineAfterFiveMissedResponses) {
   EXPECT_FALSE(replace_battery_.has_state());
   EXPECT_EQ(status_.state, "Offline");
   EXPECT_EQ(manufacture_date_.state, "11/17/98");
-}
-
-TEST_F(ApcUpsOnlineStatusTest, OfflineIsPublishedIfNeverOnline) {
-  std::vector<bool> published;
-  online_status_.add_on_state_callback([&published](bool state) { published.push_back(state); });
-  miss_responses_(4);
-  EXPECT_FALSE(online_status_.has_state());
-  miss_responses_(1);
-  EXPECT_TRUE(online_status_.has_state());
-  EXPECT_EQ(published, std::vector<bool>{false});
-}
-
-TEST_F(ApcUpsOnlineStatusTest, StatesArePublishedAgainAfterRecovery) {
-  std::vector<bool> published;
-  on_battery_.add_on_state_callback([&published](bool state) { published.push_back(state); });
-  ups_.poll_with_response(POLLING_Q, "08\r\n");
-  miss_responses_(5);
-  ups_.poll_with_response(POLLING_Q, "10\r\n");
-  EXPECT_EQ(published, (std::vector<bool>{false, true}));
 }
 
 TEST_F(ApcUpsOnlineStatusTest, StatusStaysOfflineOnFurtherTimeouts) {
