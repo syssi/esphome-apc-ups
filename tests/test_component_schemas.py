@@ -43,6 +43,10 @@ class TestTextSensorTypes:
         assert text_sensor.CONF_SERIAL_NUMBER in text_sensor.TYPES
         assert len(text_sensor.TYPES) == 15
 
+    def test_types_have_an_icon(self):
+        for kwargs in text_sensor.TYPES.values():
+            assert kwargs["icon"].startswith("mdi:")
+
 
 class TestSwitchTypes:
     def test_types_dict_completeness(self):
