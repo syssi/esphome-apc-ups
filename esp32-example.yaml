@@ -61,6 +61,8 @@ apc_ups:
 binary_sensor:
   - platform: apc_ups
     apc_ups_id: ups0
+    online_status:
+      name: "online status"
     runtime_calibration:
       name: "runtime calibration"
     smart_trim:

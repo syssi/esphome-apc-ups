@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <cmath>
 #include "esphome/components/binary_sensor/binary_sensor.h"
 #include "esphome/components/sensor/sensor.h"
 #include "esphome/components/text_sensor/text_sensor.h"
@@ -197,6 +198,90 @@ TEST_F(ApcUpsDecodeTest, StringSanitizesAllBytes) {
       EXPECT_EQ(protocol_info_.state, "?") << "byte " << b << " (non-printable) should become '?'";
     }
   }
+}
+
+class ApcUpsOnlineStatusTest : public ApcUpsDecodeTest {
+ protected:
+  binary_sensor::BinarySensor online_status_;
+
+  void SetUp() override {
+    ApcUpsDecodeTest::SetUp();
+    ups_.set_online_status(&online_status_);
+  }
+
+  void miss_responses(int count) {
+    for (int i = 0; i < count; i++)
+      ups_.poll_without_response(POLLING_B);
+  }
+};
+
+TEST_F(ApcUpsOnlineStatusTest, OnlineAfterFirstResponse) {
+  EXPECT_FALSE(online_status_.has_state());
+  ups_.poll_with_response(POLLING_B, "13.61\r\n");
+  EXPECT_TRUE(online_status_.state);
+  EXPECT_NEAR(battery_voltage_.state, 13.61f, 0.005f);
+}
+
+TEST_F(ApcUpsOnlineStatusTest, StaysOnlineBelowThreshold) {
+  ups_.poll_with_response(POLLING_B, "13.61\r\n");
+  miss_responses(4);
+  EXPECT_TRUE(online_status_.state);
+  EXPECT_NEAR(battery_voltage_.state, 13.61f, 0.005f);
+}
+
+TEST_F(ApcUpsOnlineStatusTest, OfflineAfterFiveMissedResponses) {
+  ups_.poll_with_response(POLLING_B, "13.61\r\n");
+  ups_.poll_with_response(POLLING_Q, "08\r\n");
+  ups_.poll_with_response(POLLING_Y, "SM\r\n");
+  ups_.poll_with_response(POLLING_LOWER_M, "11/17/98\r\n");
+  miss_responses(5);
+
+  EXPECT_TRUE(online_status_.has_state());
+  EXPECT_FALSE(online_status_.state);
+  EXPECT_TRUE(std::isnan(battery_voltage_.state));
+  EXPECT_TRUE(std::isnan(status_bitmask_.state));
+  EXPECT_FALSE(smart_mode_.has_state());
+  EXPECT_FALSE(on_line_.has_state());
+  EXPECT_FALSE(on_battery_.has_state());
+  EXPECT_FALSE(replace_battery_.has_state());
+  EXPECT_EQ(status_.state, "Offline");
+  EXPECT_EQ(manufacture_date_.state, "11/17/98");
+}
+
+TEST_F(ApcUpsOnlineStatusTest, StatusStaysOfflineOnFurtherTimeouts) {
+  miss_responses(5);
+  ups_.poll_without_response(POLLING_Q);
+  EXPECT_EQ(status_.state, "Offline");
+}
+
+TEST_F(ApcUpsOnlineStatusTest, UnsupportedCommandCountsAsResponse) {
+  miss_responses(4);
+  ups_.poll_with_response(POLLING_B, "NA\r\n");
+  EXPECT_TRUE(online_status_.state);
+  miss_responses(4);
+  EXPECT_TRUE(online_status_.state);
+}
+
+TEST_F(ApcUpsOnlineStatusTest, RecoversAndGoesOfflineAgain) {
+  miss_responses(6);
+  EXPECT_FALSE(online_status_.state);
+  ups_.poll_with_response(POLLING_Q, "08\r\n");
+  EXPECT_TRUE(online_status_.state);
+  EXPECT_TRUE(on_line_.has_state());
+  EXPECT_TRUE(on_line_.state);
+  EXPECT_EQ(status_.state, "Online");
+  miss_responses(5);
+  EXPECT_FALSE(online_status_.state);
+  EXPECT_FALSE(on_line_.has_state());
+}
+
+TEST(ApcUpsPublishDeviceUnavailableTest, UnconfiguredEntitiesDoNotCrash) {
+  TestableApcUps ups;
+  text_sensor::TextSensor status;
+  ups.set_status(&status);
+  for (int i = 0; i < 5; i++)
+    ups.poll_without_response(POLLING_Q);
+  EXPECT_EQ(status.state, "Offline");
 }
 
 }  // namespace esphome::apc_ups::testing

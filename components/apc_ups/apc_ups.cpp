@@ -11,6 +11,8 @@ namespace esphome::apc_ups {
 
 ESPHOME_LOG_TAG(TAG, "apc_ups");
 
+static const uint8_t MAX_NO_RESPONSE_COUNT = 5;
+
 void ApcUps::setup() {
   this->state_ = STATE_IDLE;
   this->command_start_millis_ = 0;
@@ -428,6 +430,8 @@ void ApcUps::loop() {
   }
 
   if (this->state_ == STATE_POLL_COMPLETE) {
+    // Any complete frame proves the UPS is alive, even "NA" (command not supported)
+    this->reset_online_status_tracker_();
     if (this->read_buffer_[0] == 'N' && this->read_buffer_[1] == 'A') {
       this->state_ = STATE_IDLE;
       return;
@@ -472,7 +476,10 @@ void ApcUps::loop() {
     if (millis() - this->command_start_millis_ > esphome::apc_ups::ApcUps::COMMAND_TIMEOUT) {
       // command timeout
       ESP_LOGD(TAG, "timeout command to poll: %s", this->used_polling_commands_[this->last_polling_command_].command);
-      if (this->used_polling_commands_[this->last_polling_command_].identifier == POLLING_Q) {
+      this->track_online_status_();
+      // Keep the "Offline" status as long as the device is unavailable
+      if (this->no_response_count_ < MAX_NO_RESPONSE_COUNT &&
+          this->used_polling_commands_[this->last_polling_command_].identifier == POLLING_Q) {
         this->publish_state_(this->status_, "Unknown");
       }
       this->state_ = STATE_IDLE;
@@ -575,6 +582,7 @@ void ApcUps::dump_config() {
   LOG_SENSOR("", "Upper Transfer Voltage", this->upper_transfer_voltage_);
   LOG_SENSOR("", "Ambient Temperature", this->ambient_temperature_);
 
+  LOG_BINARY_SENSOR("", "Online Status", this->online_status_);
   LOG_BINARY_SENSOR("", "Smart Mode", this->smart_mode_);
   LOG_BINARY_SENSOR("", "Runtime Calibration", this->runtime_calibration_);
   LOG_BINARY_SENSOR("", "Smart Trim", this->smart_trim_);
@@ -608,6 +616,61 @@ void ApcUps::dump_config() {
 }
 void ApcUps::update() {}
 
+void ApcUps::track_online_status_() {
+  if (this->no_response_count_ < MAX_NO_RESPONSE_COUNT) {
+    this->no_response_count_++;
+    if (this->no_response_count_ == MAX_NO_RESPONSE_COUNT) {
+      ESP_LOGW(TAG, "The device didn't respond to the last %d requests", MAX_NO_RESPONSE_COUNT);
+      this->publish_device_unavailable_();
+    }
+  }
+}
+
+void ApcUps::reset_online_status_tracker_() {
+  this->no_response_count_ = 0;
+  this->publish_state_(this->online_status_, true);
+}
+
+void ApcUps::publish_device_unavailable_() {
+  this->publish_state_(this->online_status_, false);
+
+  // Static text sensors (model name, serial number, firmware, ...) keep their value
+  this->publish_state_(this->status_, "Offline");
+  this->publish_state_(this->cause_of_last_transfer_, "Offline");
+  this->publish_state_(this->self_test_results_, "Offline");
+  this->publish_state_(this->alarm_delay_, "Offline");
+  this->publish_state_(this->line_quality_, "Offline");
+
+  this->invalidate_binary_sensor_(this->smart_mode_);
+  this->invalidate_binary_sensor_(this->runtime_calibration_);
+  this->invalidate_binary_sensor_(this->smart_trim_);
+  this->invalidate_binary_sensor_(this->smart_boost_);
+  this->invalidate_binary_sensor_(this->on_line_);
+  this->invalidate_binary_sensor_(this->on_battery_);
+  this->invalidate_binary_sensor_(this->output_overloaded_);
+  this->invalidate_binary_sensor_(this->battery_low_);
+  this->invalidate_binary_sensor_(this->replace_battery_);
+
+  this->publish_state_(this->battery_voltage_, NAN);
+  this->publish_state_(this->internal_temperature_, NAN);
+  this->publish_state_(this->grid_frequency_, NAN);
+  this->publish_state_(this->grid_voltage_, NAN);
+  this->publish_state_(this->max_grid_voltage_, NAN);
+  this->publish_state_(this->min_grid_voltage_, NAN);
+  this->publish_state_(this->ac_output_voltage_, NAN);
+  this->publish_state_(this->ac_output_load_, NAN);
+  this->publish_state_(this->status_bitmask_, NAN);
+  this->publish_state_(this->ambient_humidity_, NAN);
+  this->publish_state_(this->return_threshold_, NAN);
+  this->publish_state_(this->state_of_charge_, NAN);
+  this->publish_state_(this->nominal_battery_voltage_, NAN);
+  this->publish_state_(this->estimated_runtime_, NAN);
+  this->publish_state_(this->low_transfer_voltage_, NAN);
+  this->publish_state_(this->nominal_output_voltage_, NAN);
+  this->publish_state_(this->upper_transfer_voltage_, NAN);
+  this->publish_state_(this->ambient_temperature_, NAN);
+}
+
 void ApcUps::add_polling_command_(const char *command, ENUMPollingCommand polling_command) {
   for (auto &used_polling_command : this->used_polling_commands_) {
     if (used_polling_command.length == strlen(command)) {
@@ -635,6 +698,13 @@ void ApcUps::add_polling_command_(const char *command, ENUMPollingCommand pollin
       return;
     }
   }
+}
+
+void ApcUps::invalidate_binary_sensor_(binary_sensor::BinarySensor *binary_sensor) {
+  if (binary_sensor == nullptr)
+    return;
+
+  binary_sensor->invalidate_state();
 }
 
 void ApcUps::publish_state_(binary_sensor::BinarySensor *binary_sensor, const bool &state) {
