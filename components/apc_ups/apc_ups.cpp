@@ -1,6 +1,7 @@
 #include "apc_ups.h"
 #include "esphome/core/log.h"
 #include <cstring>
+#include <iterator>
 
 // Fallback for ESPHome < 2026.10.0
 #ifndef ESPHOME_LOG_TAG
@@ -201,7 +202,7 @@ void ApcUps::loop() {
         this->publish_state_(this->last_battery_change_date_, value_last_battery_change_date_);
         break;
       case POLLING_LOWER_Y:
-        this->publish_state_(this->alarm_delay_, value_alarm_delay_);
+        this->publish_state_(this->copyright_notice_, value_copyright_notice_);
         break;
       case POLLING_9:
         this->publish_state_(this->line_quality_, value_line_quality_);
@@ -394,8 +395,8 @@ void ApcUps::loop() {
         break;
       case POLLING_LOWER_V:
         ESP_LOGD(TAG, "Decode v");
-        // alarm
-        this->value_alarm_delay_ = tmp;
+        // measure_upc_firmware
+        this->value_measure_upc_firmware_ = tmp;
         this->state_ = STATE_POLL_DECODED;
         break;
       case POLLING_LOWER_X:
@@ -516,7 +517,7 @@ uint8_t ApcUps::send_next_command_() {
 }
 
 void ApcUps::send_next_poll_() {
-  this->last_polling_command_ = (this->last_polling_command_ + 1) % 32;
+  this->last_polling_command_ = (this->last_polling_command_ + 1) % std::size(this->used_polling_commands_);
   if (this->used_polling_commands_[this->last_polling_command_].length == 0) {
     this->last_polling_command_ = 0;
   }

@@ -145,7 +145,7 @@ class ApcUps : public uart::UARTDevice, public PollingComponent {
   APC_UPS_SENSOR(ambient_temperature, LOWER_T, t, float)
   APC_UPS_VALUED_TEXT_SENSOR(measure_upc_firmware, LOWER_V, v, std::string)
   APC_UPS_VALUED_TEXT_SENSOR(last_battery_change_date, LOWER_X, x, std::string)
-  APC_UPS_VALUED_TEXT_SENSOR(copyright_notice, LOWER_Y, Y, std::string)
+  APC_UPS_VALUED_TEXT_SENSOR(copyright_notice, LOWER_Y, y, std::string)
   APC_UPS_VALUED_TEXT_SENSOR(line_quality, 9, 9, std::string)
   APC_UPS_VALUED_TEXT_SENSOR(model_name, CTRL_A, "\x01", std::string)
 

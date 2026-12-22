@@ -71,6 +71,14 @@ class TestableApcUps : public ApcUps {
     loop();  // publish: STATE_POLL_DECODED -> STATE_IDLE
   }
 
+  std::string get_polling_command(ENUMPollingCommand cmd) {
+    for (auto &used : used_polling_commands_) {
+      if (used.length > 0 && used.identifier == cmd)
+        return std::string(reinterpret_cast<char *>(used.command), used.length);
+    }
+    return "";
+  }
+
   void decode_and_publish_bytes(ENUMPollingCommand cmd, const uint8_t *data, size_t len) {
     for (size_t i = 0; i < 41; i++) {
       if (used_polling_commands_[i].length > 0 && used_polling_commands_[i].identifier == cmd) {
