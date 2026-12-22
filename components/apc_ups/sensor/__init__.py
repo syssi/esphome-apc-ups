@@ -45,6 +45,8 @@ CONF_AMBIENT_TEMPERATURE = "ambient_temperature"
 CONF_NOMINAL_BATTERY_VOLTAGE = "nominal_battery_voltage"
 CONF_RETURN_THRESHOLD = "return_threshold"
 
+ICON_AC_OUTPUT_LOAD = "mdi:gauge"
+ICON_RETURN_THRESHOLD = "mdi:battery-arrow-up"
 ICON_STATE_OF_CHARGE = "mdi:battery-50"
 ICON_OPERATION_STATUS_BITMASK = "mdi:heart-pulse"
 
@@ -61,6 +63,7 @@ TYPES = {
     ),
     CONF_RETURN_THRESHOLD: sensor.sensor_schema(
         unit_of_measurement=UNIT_PERCENT,
+        icon=ICON_RETURN_THRESHOLD,
         accuracy_decimals=0,
     ),
     CONF_GRID_FREQUENCY: sensor.sensor_schema(
@@ -105,6 +108,7 @@ TYPES = {
     ),
     CONF_AC_OUTPUT_LOAD: sensor.sensor_schema(
         unit_of_measurement=UNIT_PERCENT,
+        icon=ICON_AC_OUTPUT_LOAD,
         accuracy_decimals=0,
     ),
     cv.Optional(CONF_STATUS_BITMASK): sensor.sensor_schema(

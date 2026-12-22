@@ -23,6 +23,10 @@ class TestBinarySensorTypes:
         assert binary_sensor.CONF_REPLACE_BATTERY in binary_sensor.TYPES
         assert len(binary_sensor.TYPES) == 10
 
+    def test_types_have_an_icon_or_device_class(self):
+        for kwargs in binary_sensor.TYPES.values():
+            assert "icon" in kwargs or "device_class" in kwargs
+
     def test_type_values_are_strings(self):
         for t in binary_sensor.TYPES:
             assert isinstance(t, str)
@@ -42,6 +46,10 @@ class TestTextSensorTypes:
         assert text_sensor.CONF_MODEL_NAME in text_sensor.TYPES
         assert text_sensor.CONF_SERIAL_NUMBER in text_sensor.TYPES
         assert len(text_sensor.TYPES) == 15
+
+    def test_types_have_an_icon(self):
+        for kwargs in text_sensor.TYPES.values():
+            assert kwargs["icon"].startswith("mdi:")
 
 
 class TestSwitchTypes:
