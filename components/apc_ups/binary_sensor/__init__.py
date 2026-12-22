@@ -21,20 +21,30 @@ CONF_OUTPUT_OVERLOADED = "output_overloaded"
 CONF_BATTERY_LOW = "battery_low"
 CONF_REPLACE_BATTERY = "replace_battery"
 
+ICON_BATTERY_LOW = "mdi:battery-alert"
+ICON_ON_BATTERY = "mdi:battery-arrow-down"
+ICON_ON_LINE = "mdi:power-plug"
+ICON_OUTPUT_OVERLOADED = "mdi:alert"
+ICON_REPLACE_BATTERY = "mdi:battery-sync"
+ICON_RUNTIME_CALIBRATION = "mdi:battery-clock"
+ICON_SMART_BOOST = "mdi:chevron-double-up"
+ICON_SMART_MODE = "mdi:cog"
+ICON_SMART_TRIM = "mdi:chevron-double-down"
+
 TYPES = {
     CONF_ONLINE_STATUS: {
         "device_class": DEVICE_CLASS_CONNECTIVITY,
         "entity_category": ENTITY_CATEGORY_DIAGNOSTIC,
     },
-    CONF_SMART_MODE: {},
-    CONF_RUNTIME_CALIBRATION: {},
-    CONF_SMART_TRIM: {},
-    CONF_SMART_BOOST: {},
-    CONF_ON_LINE: {},
-    CONF_ON_BATTERY: {},
-    CONF_OUTPUT_OVERLOADED: {},
-    CONF_BATTERY_LOW: {},
-    CONF_REPLACE_BATTERY: {},
+    CONF_SMART_MODE: {"icon": ICON_SMART_MODE},
+    CONF_RUNTIME_CALIBRATION: {"icon": ICON_RUNTIME_CALIBRATION},
+    CONF_SMART_TRIM: {"icon": ICON_SMART_TRIM},
+    CONF_SMART_BOOST: {"icon": ICON_SMART_BOOST},
+    CONF_ON_LINE: {"icon": ICON_ON_LINE},
+    CONF_ON_BATTERY: {"icon": ICON_ON_BATTERY},
+    CONF_OUTPUT_OVERLOADED: {"icon": ICON_OUTPUT_OVERLOADED},
+    CONF_BATTERY_LOW: {"icon": ICON_BATTERY_LOW},
+    CONF_REPLACE_BATTERY: {"icon": ICON_REPLACE_BATTERY},
 }
 
 CONFIG_SCHEMA = APC_UPS_COMPONENT_SCHEMA.extend(
